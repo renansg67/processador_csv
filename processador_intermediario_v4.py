@@ -136,10 +136,18 @@ try:
             nome = st.text_input(f"Nome para coluna {idx}:", value=f"Coluna_{idx}", key=f"nome_{idx}")
             cols_nomes.append(nome)
 
-    if cols_idx:
+        # 🔀 NOVO BLOCO: controle de ordem das colunas
+        st.markdown("🔀 **Defina a ordem das colunas de saída:**")
+        cols_ordenadas = st.multiselect(
+            "Reordene as colunas selecionadas (a ordem escolhida será usada no arquivo final):",
+            options=cols_nomes,
+            default=cols_nomes
+        )
+
         try:
             df_preview = df_amostra.iloc[:, cols_idx].copy()
             df_preview.columns = cols_nomes
+            df_preview = df_preview[cols_ordenadas]  # aplica a ordem escolhida
 
             # Substituições e conversão segura (sem warnings)
             df_preview = df_preview.map(lambda x: str(x).strip().replace(",", "."))
@@ -150,7 +158,7 @@ try:
                     pass
 
             st.subheader("🔎 Pré-visualização do resultado")
-            st.dataframe(df_preview.head(20), width="stretch")
+            st.dataframe(df_preview.head(20), use_container_width=True)
 
             st.success("✅ Pré-visualização gerada com sucesso! Ajuste os parâmetros se necessário.")
         except Exception as e:
